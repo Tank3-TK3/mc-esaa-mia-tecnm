@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estructura de un Sistema de Aprendizaje Automático</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* ═══════════════════════════════════════════════
+           PROFESSIONAL DEEP BLUE SYSTEM
+           Clean, High Contrast, Monochromatic
+        ═══════════════════════════════════════════════ */
+        :root {
+            /* Base Glass - Neutral Dark Blue tint */
+            --glass-bg: rgba(15, 23, 42, 0.6);
+            --glass-bg-hover: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(148, 163, 184, 0.15);
+            --glass-border-strong: rgba(56, 189, 248, 0.3);
+            --glass-shadow: rgba(0, 0, 0, 0.4);
+            --glass-inset: rgba(255, 255, 255, 0.05);
+            --glass-blur: 20px;
+            --glass-radius: 20px;
+
+            /* Unified Cool Palette (No Rainbow) */
+            --color-primary: #38bdf8; /* Sky Blue */
+            
+            --color-data:  #22d3ee;   /* Cyan - Bright input */
+            --color-model: #3b82f6;   /* Royal Blue - Structure */
+            --color-cost:  #6366f1;   /* Indigo - Evaluation */
+            --color-algo:  #0ea5e9;   /* Light Blue - Process */
+
+            --text-white: #ffffff;
+            --text-light: #f1f5f9;
+            --text-mid:   #cbd5e1;
+            --text-dim:   #64748b;
+
+            --transition-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: var(--text-light);
+            background: #020617; /* Very dark slate */
+            position: relative;
+        }
+
+        /* ── ELEGANT BACKGROUND ── */
+        .bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: #020617;
+            overflow: hidden;
+        }
+
+        /* Subtle ambient glow - only blues/purples */
+        .bg-layer::before {
+            content: '';
+            position: absolute;
+            inset: -50%;
+            width: 200%;
+            height: 200%;
+            background:
+                radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.06) 0%, transparent 40%),
+                radial-gradient(circle at 20% 80%, rgba(14, 165, 233, 0.06) 0%, transparent 40%);
+            animation: pulseGlow 10s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            opacity: 0.2;
+            pointer-events: none;
+            mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
+            -webkit-mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
+        }
+
+        /* ── GLASS BASE CLASS ── */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--glass-blur));
+            -webkit-backdrop-filter: blur(var(--glass-blur));
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Clean highlight top border */
+        .glass::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 48px 24px 60px;
+        }
+
+        /* ═══ HEADER ═══ */
+        header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border-radius: 6px; /* More tech/square look */
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--color-primary);
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            margin-bottom: 24px;
+            animation: slideDown 0.8s var(--transition-smooth) both;
+        }
+
+        .badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--color-primary);
+            box-shadow: 0 0 10px var(--color-primary);
+            border-radius: 1px; /* Tech vibe */
+            animation: blink 3s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        header h1 {
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            font-weight: 700;
+            line-height: 1.15;
+            letter-spacing: -0.03em;
+            margin-bottom: 16px;
+            color: var(--text-white);
+            animation: slideDown 0.8s var(--transition-smooth) 0.1s both;
+        }
+
+        header h1 span {
+            color: var(--color-primary);
+            text-shadow: 0 0 30px rgba(56, 189, 248, 0.3);
+        }
+
+        header .subtitle {
+            font-size: 1.05rem;
+            font-weight: 300;
+            color: var(--text-mid);
+            max-width: 600px;
+            margin: 0 auto 24px;
+            line-height: 1.6;
+            animation: slideDown 0.8s var(--transition-smooth) 0.2s both;
+        }
+
+        .authors-row {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            animation: slideDown 0.8s var(--transition-smooth) 0.3s both;
+        }
+
+        .author-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-dim);
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        /* ═══ CENTRAL ORB ═══ */
+        .orb-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 48px;
+            animation: fadeIn 1s var(--transition-smooth) 0.4s both;
+        }
+
+        .central-orb {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            background: radial-gradient(circle at 30% 30%, rgba(30, 41, 59, 0.8), #020617);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            box-shadow:
+                0 0 40px rgba(56, 189, 248, 0.1),
+                inset 0 0 20px rgba(0,0,0,0.5);
+            animation: orbFloat 6s ease-in-out infinite;
+        }
+
+        .central-orb::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: 50%;
+            padding: 1px;
+            background: conic-gradient(from 0deg, transparent, var(--color-primary), transparent 60%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            animation: orbSpin 4s linear infinite;
+        }
+
+        @keyframes orbFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        @keyframes orbSpin { to { transform: rotate(360deg); } }
+
+        .central-orb h2 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            line-height: 1.4;
+            color: var(--text-white);
+            z-index: 1;
+        }
+
+        .central-orb h2 small {
+            display: block;
+            font-size: 0.65rem;
+            font-weight: 400;
+            color: var(--color-primary);
+            margin-top: 4px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        /* ═══ NODES GRID ═══ */
+        .nodes-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            margin-bottom: 64px;
+        }
+
+        @media (max-width: 800px) {
+            .nodes-grid { grid-template-columns: 1fr; }
+        }
+
+        .node-card {
+            border-radius: 12px; /* Slight rounded corners, more pro */
+            padding: 32px;
+            transition: all 0.3s var(--transition-smooth);
+            animation: slideUp 0.7s var(--transition-smooth) both;
+            border-left: 1px solid var(--glass-border); /* Subtle */
+        }
+
+        .node-card:nth-child(1) { animation-delay: 0.3s; }
+        .node-card:nth-child(2) { animation-delay: 0.4s; }
+        .node-card:nth-child(3) { animation-delay: 0.5s; }
+        .node-card:nth-child(4) { animation-delay: 0.6s; }
+
+        .node-card:hover {
+            transform: translateY(-4px);
+            background: var(--glass-bg-hover);
+            border-color: var(--glass-border-strong);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+        }
+
+        /* Top accent line specific to node color */
+        .node-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, currentColor, transparent);
+            opacity: 0.7;
+        }
+        
+        .node-card[data-node="data"] { color: var(--color-data); }
+        .node-card[data-node="model"] { color: var(--color-model); }
+        .node-card[data-node="cost"] { color: var(--color-cost); }
+        .node-card[data-node="algo"] { color: var(--color-algo); }
+
+        .node-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .node-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: inherit; /* Takes the node color */
+        }
+
+        .node-title-group h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            color: var(--text-white); /* Title always white for contrast */
+        }
+
+        .node-title-group .formal-ref {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-dim); /* Subtle ref */
+            margin-top: 4px;
+        }
+
+        .node-definition {
+            font-size: 0.9rem;
+            color: var(--text-mid);
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .node-definition strong {
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .formula-block {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            background: rgba(0,0,0,0.3);
+            border-left: 3px solid currentColor; /* Accent line */
+            border-radius: 0 8px 8px 0;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            color: var(--text-light);
+            letter-spacing: 0.3px;
+        }
+
+        .example-box {
+            border-radius: 8px;
+            padding: 16px 20px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .example-box .ex-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+            display: block;
+            color: inherit; /* Uses node color */
+            opacity: 0.9;
+        }
+
+        .example-box p {
+            font-size: 0.85rem;
+            color: var(--text-mid);
+            line-height: 1.6;
+        }
+
+        .example-box code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.08);
+            color: var(--text-light);
+        }
+
+        /* ═══ RELATIONS ═══ */
+        .relations-section {
+            animation: slideUp 0.7s var(--transition-smooth) 0.7s both;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .section-title h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-white);
+        }
+
+        .section-title p {
+            font-size: 0.95rem;
+            color: var(--text-dim);
+            margin-top: 8px;
+        }
+
+        .relations-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-width: 800px;
+            margin: 0 auto 64px;
+        }
+
+        .relation-card {
+            border-radius: 12px;
+            padding: 24px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            transition: all 0.3s var(--transition-smooth);
+            background: linear-gradient(90deg, rgba(15,23,42,0.6) 0%, rgba(15,23,42,0.3) 100%);
+            border: 1px solid rgba(148,163,184,0.1);
+        }
+
+        .relation-card:hover {
+            border-color: rgba(56, 189, 248, 0.3);
+            background: rgba(30, 41, 59, 0.6);
+        }
+
+        .rel-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            font-weight: 700;
+            flex-shrink: 0;
+            color: var(--color-primary);
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        .rel-body h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 4px;
+        }
+
+        .rel-body h4 .arrow-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 400;
+            margin-left: 10px;
+            color: var(--text-dim);
+            background: rgba(255,255,255,0.05);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .rel-body p {
+            font-size: 0.9rem;
+            color: var(--text-mid);
+        }
+
+        /* ═══ FLOW DIAGRAM ═══ */
+        .flow-section {
+            margin-bottom: 64px;
+            animation: slideUp 0.7s var(--transition-smooth) 0.9s both;
+        }
+
+        .diagram-card {
+            border-radius: 16px;
+            padding: 40px 24px;
+            text-align: center;
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .diagram-card h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-mid);
+            margin-bottom: 32px;
+        }
+
+        .diagram-card svg { max-width: 100%; height: auto; }
+
+        @keyframes dashAnim { to { stroke-dashoffset: -20; } }
+        .dash-animated { animation: dashAnim 1.5s linear infinite; }
+
+        /* ═══ FOOTER ═══ */
+        footer {
+            text-align: center;
+            animation: slideUp 0.7s var(--transition-smooth) 1s both;
+        }
+
+        .footer-card {
+            border-radius: 12px;
+            padding: 32px;
+            max-width: 600px;
+            margin: 0 auto;
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .footer-card .author-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-white);
+            margin-bottom: 6px;
+        }
+
+        .footer-card .institution {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .footer-card .divider {
+            width: 40px;
+            height: 2px;
+            background: var(--color-primary);
+            opacity: 0.3;
+            margin: 0 auto 24px;
+        }
+
+        .footer-card .refs {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            line-height: 1.8;
+            opacity: 0.7;
+        }
+
+        /* ═══ ANIMATIONS ═══ */
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(28px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-layer"></div>
+    <div class="bg-grid"></div>
+
+    <div class="container">
+
+        <!-- ═══ HEADER ═══ -->
+        <header>
+            <div class="badge">Mapa Conceptual</div>
+            <h1>Estructura de un Sistema de<br><span>Aprendizaje Automático</span></h1>
+            <p class="subtitle">
+                Representación visual de los 4 componentes fundamentales de un sistema de ML
+                y sus interrelaciones lógicas.
+            </p>
+            <div class="authors-row">
+                <span class="author-chip">Abu-Mostafa — Learning from Data (2012)</span>
+                <span class="author-chip">Tom Mitchell — Machine Learning (1997)</span>
+            </div>
+        </header>
+
+        <!-- ═══ CENTRAL ORB ═══ -->
+        <div class="orb-wrapper">
+            <div class="central-orb">
+                <h2>
+                    Sistema de<br>Aprendizaje<br>Automático
+                    <small>4 componentes</small>
+                </h2>
+            </div>
+        </div>
+
+        <!-- ═══ NODES ═══ -->
+        <div class="nodes-grid">
+
+            <!-- 1. DATOS (Cyan Accent) -->
+            <div class="node-card glass" data-node="data">
+                <div class="node-header">
+                    <div class="node-icon">📊</div>
+                    <div class="node-title-group">
+                        <h3>1. Datos</h3>
+                        <div class="formal-ref">La Experiencia E — Mitchell (1997)</div>
+                    </div>
+                </div>
+                <p class="node-definition">
+                    <strong>Conjunto de pares entrada-salida (x, y)</strong> que representan la experiencia pasada
+                    a partir de la cual el sistema aprende. Son observaciones del mundo real organizadas en un
+                    dataset de entrenamiento <strong>D = {(x₁, y₁), (x₂, y₂), …, (xₙ, yₙ)}</strong>.
+                </p>
+                <div class="formula-block">
+                    D = { (xᵢ, yᵢ) }ⁿᵢ₌₁ &nbsp;donde&nbsp; xᵢ ∈ X, yᵢ ∈ Y
+                </div>
+                <div class="example-box">
+                    <span class="ex-label">Ejemplo Aplicado: Venta de Casas</span>
+                    <p>
+                        Imagina una hoja de Excel con 500 casas vendidas el año pasado. 
+                        Los datos <code>x</code> son: metros cuadrados y número de habitaciones.
+                        La etiqueta <code>y</code> es: el <strong>precio real</strong> al que se vendió cada casa.
+                        Es la "experiencia" que la computadora debe estudiar.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 2. MODELO (Royal Blue Accent) -->
+            <div class="node-card glass" data-node="model">
+                <div class="node-header">
+                    <div class="node-icon">🧠</div>
+                    <div class="node-title-group">
+                        <h3>2. Modelo / Hipótesis</h3>
+                        <div class="formal-ref">Conjunto H — Hypothesis Set</div>
+                    </div>
+                </div>
+                <p class="node-definition">
+                    <strong>La representación estructural o función matemática</strong> que mapea entradas a salidas:
+                    <strong>h: X → Y</strong>. Es el "espacio de hipótesis" H del cual se selecciona la función 
+                    <em>g</em> que mejor aproxima la realidad.
+                </p>
+                <div class="formula-block">
+                    h(x) = wᵀx + b &nbsp;&nbsp;|&nbsp;&nbsp; h ∈ H
+                </div>
+                <div class="example-box">
+                    <span class="ex-label">Ejemplo Aplicado: La "Regla"</span>
+                    <p>
+                        Es la fórmula que intentamos construir. Por ejemplo:
+                        <em>"El precio es igual a $20,000 por cada habitación más $10,000 por metro cuadrado"</em>.
+                        Al principio, el modelo no sabe estos valores y trata de adivinarlos.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 3. FUNCIÓN DE COSTO (Indigo Accent) -->
+            <div class="node-card glass" data-node="cost">
+                <div class="node-header">
+                    <div class="node-icon">🎯</div>
+                    <div class="node-title-group">
+                        <h3>3. Función Objetivo / Costo</h3>
+                        <div class="formal-ref">Medida de Desempeño P — J(θ)</div>
+                    </div>
+                </div>
+                <p class="node-definition">
+                    <strong>La métrica que cuantifica el error</strong> entre predicciones y valores reales. 
+                    Es la "brújula" del aprendizaje; indica qué tan lejos está el modelo de la respuesta ideal.
+                </p>
+                <div class="formula-block">
+                    MSE = (1/n) Σ (yᵢ − ŷᵢ)² &nbsp;&nbsp;|&nbsp;&nbsp; CE = −Σ yᵢ log(ŷᵢ)
+                </div>
+                <div class="example-box">
+                    <span class="ex-label">Ejemplo Aplicado: La "Calificación"</span>
+                    <p>
+                        Es como un examen. Si el modelo predice que una casa cuesta $2 Millones, pero en realidad
+                        se vendió por $3 Millones, el "Costo" es ese error de $1 Millón.
+                        Si el error es grande, la calificación es mala (costo alto).
+                    </p>
+                </div>
+            </div>
+
+            <!-- 4. ALGORITMO (Light Blue Accent) -->
+            <div class="node-card glass" data-node="algo">
+                <div class="node-header">
+                    <div class="node-icon">⚙️</div>
+                    <div class="node-title-group">
+                        <h3>4. Algoritmo de Aprendizaje</h3>
+                        <div class="formal-ref">Learning Algorithm A</div>
+                    </div>
+                </div>
+                <p class="node-definition">
+                    <strong>El procedimiento computacional</strong> que ajusta los parámetros del modelo para minimizar
+                    el costo. Es el "motor" de búsqueda que navega H para encontrar la mejor <em>g</em>.
+                </p>
+                <div class="formula-block">
+                    θ ← θ − α · ∇J(θ) &nbsp;&nbsp;(regla de actualización)
+                </div>
+                <div class="example-box">
+                    <span class="ex-label">Ejemplo Aplicado: El "Afinador"</span>
+                    <p>
+                        Es como afinar una guitarra. El algoritmo escucha la nota (mira el error),
+                        se da cuenta de que está desafinada, y gira la clavija (ajusta los números de la fórmula)
+                        un poquito para que la próxima vez suene mejor.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ═══ RELATIONS ═══ -->
+        <section class="relations-section">
+            <div class="section-title">
+                <h2>Interrelaciones del Sistema</h2>
+                <p>Flujo lógico y dependencias entre componentes</p>
+            </div>
+
+            <div class="relations-container">
+
+                <div class="relation-card glass">
+                    <div class="rel-number">1</div>
+                    <div class="rel-body">
+                        <h4>Datos → Algoritmo <span class="arrow-tag">D alimenta a A</span></h4>
+                        <p>
+                            Los <strong>Datos</strong> son el combustible. El <strong>Algoritmo</strong> consume los pares (x,y)
+                            para calcular errores y ajustar parámetros. Sin datos, no hay aprendizaje.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="relation-card glass">
+                    <div class="rel-number">2</div>
+                    <div class="rel-body">
+                        <h4>Algoritmo ⇄ Modelo <span class="arrow-tag">A itera sobre H</span></h4>
+                        <p>
+                            El <strong>Algoritmo</strong> modifica la estructura interna del <strong>Modelo</strong> (pesos w, bias b).
+                            Es un ciclo continuo: Predicción → Evaluación → Ajuste → Mejora.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="relation-card glass">
+                    <div class="rel-number">3</div>
+                    <div class="rel-body">
+                        <h4>Costo → Algoritmo <span class="arrow-tag">J(θ) guía a A</span></h4>
+                        <p>
+                            La <strong>Función de Costo</strong> provee la señal de retroalimentación (gradiente). 
+                            Le dice al algoritmo "hacia dónde moverse" para reducir el error.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ═══ FLOW DIAGRAM ═══ -->
+        <section class="flow-section">
+            <div class="diagram-card glass">
+                <h3>Diagrama de Flujo Unificado</h3>
+                <!-- SVG Colors updated to Monochromatic Blue Scheme -->
+                <svg viewBox="0 0 700 260" xmlns="http://www.w3.org/2000/svg" fill="none">
+
+                    <!-- Data Node -->
+                    <rect x="10" y="95" width="130" height="58" rx="12" fill="rgba(34, 211, 238, 0.1)" stroke="#22d3ee" stroke-width="1"/>
+                    <text x="75" y="120" text-anchor="middle" fill="#22d3ee" font-family="-apple-system, sans-serif" font-size="13" font-weight="600">Datos (D)</text>
+                    <text x="75" y="138" text-anchor="middle" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="9">Experiencia</text>
+
+                    <!-- Algo Node -->
+                    <rect x="200" y="95" width="130" height="58" rx="12" fill="rgba(14, 165, 233, 0.1)" stroke="#0ea5e9" stroke-width="1"/>
+                    <text x="265" y="120" text-anchor="middle" fill="#0ea5e9" font-family="-apple-system, sans-serif" font-size="13" font-weight="600">Algoritmo (A)</text>
+                    <text x="265" y="138" text-anchor="middle" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="9">Optimización</text>
+
+                    <!-- Model Node -->
+                    <rect x="400" y="95" width="130" height="58" rx="12" fill="rgba(59, 130, 246, 0.1)" stroke="#3b82f6" stroke-width="1"/>
+                    <text x="465" y="120" text-anchor="middle" fill="#3b82f6" font-family="-apple-system, sans-serif" font-size="13" font-weight="600">Modelo (H)</text>
+                    <text x="465" y="138" text-anchor="middle" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="9">h(x) = y</text>
+
+                    <!-- Cost Node -->
+                    <rect x="560" y="95" width="130" height="58" rx="12" fill="rgba(99, 102, 241, 0.1)" stroke="#6366f1" stroke-width="1"/>
+                    <text x="625" y="120" text-anchor="middle" fill="#6366f1" font-family="-apple-system, sans-serif" font-size="13" font-weight="600">Costo (J)</text>
+                    <text x="625" y="138" text-anchor="middle" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="9">Evaluación</text>
+
+                    <!-- Connections (Unified Color) -->
+                    <defs>
+                        <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                            <polygon points="0 0, 10 3.5, 0 7" fill="#64748b" />
+                        </marker>
+                    </defs>
+
+                    <!-- Data -> Algo -->
+                    <line x1="140" y1="124" x2="190" y2="124" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 4" class="dash-animated" marker-end="url(#arrowhead)"/>
+                    <text x="165" y="115" text-anchor="middle" fill="#64748b" font-family="-apple-system, sans-serif" font-size="9">Input</text>
+
+                    <!-- Algo -> Model -->
+                    <line x1="330" y1="114" x2="390" y2="114" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 4" class="dash-animated" marker-end="url(#arrowhead)"/>
+                    <text x="360" y="105" text-anchor="middle" fill="#64748b" font-family="-apple-system, sans-serif" font-size="9">Ajusta</text>
+
+                    <!-- Model -> Algo (Predice) - Backwards loop visual -->
+                    <line x1="400" y1="137" x2="340" y2="137" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 4" class="dash-animated" marker-end="url(#arrowhead)"/>
+                    <text x="370" y="150" text-anchor="middle" fill="#64748b" font-family="-apple-system, sans-serif" font-size="9">Predice</text>
+
+                    <!-- Model -> Cost -->
+                    <line x1="530" y1="124" x2="550" y2="124" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 4" class="dash-animated" marker-end="url(#arrowhead)"/>
+
+                    <!-- Cost -> Algo (Feedback Loop) -->
+                    <path d="M 625 158 Q 625 210 265 210 Q 265 210 265 158" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="4 4" fill="none" class="dash-animated" marker-end="url(#arrowhead)"/>
+                    <text x="445" y="225" text-anchor="middle" fill="#6366f1" font-family="-apple-system, sans-serif" font-size="10" font-weight="500">Retroalimentación: Minimizar Error</text>
+
+                </svg>
+            </div>
+        </section>
+
+        <!-- ═══ FOOTER ═══ -->
+        <footer>
+            <div class="footer-card glass">
+                <p class="author-name">Elaborado por: Roberto Cruz Lozano</p>
+                <p class="institution">
+                    Maestría en Inteligencia Artificial<br>
+                    Tecnológico Nacional de México (TecNM)<br>
+                    Instituto Tecnológico El Llano Aguascalientes
+                </p>
+                <div class="divider"></div>
+                <p class="refs">
+                    Abu-Mostafa — Learning from Data (2012) • Mitchell — Machine Learning (1997)
+                </p>
+            </div>
+        </footer>
+
+    </div>
+
+</body>
+</html>
